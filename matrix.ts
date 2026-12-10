@@ -364,7 +364,7 @@ namespace informatiktheater {
          */
         //% blockId=informatiktheater_matrixShowText
         //% block="%matrix text: %text|position: %xOffset|color: %color"
-        //% block.loc.de="%matrix Text 32x8: %text|Position: %xOffset|Farbe: %color"
+        //% block.loc.de="%matrix Text: %text|Position: %xOffset|Farbe: %color"
         //% color.shadow=informatiktheater_namedColor
         //% xOffset.defl=0 xOffset.min=0 xOffset.max=32
         //% subcategory="Matrix" group="Features"
@@ -387,9 +387,9 @@ namespace informatiktheater {
          */
         //% blockId=informatiktheater_matrixScrollText
         //% block="%matrix text: %text|speed (0-200): %speed|color: %color"
-        //% block.loc.de="%matrix Text 32x8: %text|Geschwindigkeit (0-200): %speed|Farbe: %color"
+        //% block.loc.de="%matrix Fliesstext: %text|Geschwindigkeit (0-200): %speed|Farbe: %color"
         //% color.shadow=informatiktheater_namedColor
-        //% speed.min=1 speed.max=200 speed.defl=50
+        //% speed.min=1 speed.max=200 speed.defl=40
         //% subcategory="Matrix" group="Features"
         //% help=github:informatiktheater/docs/matrix
         scrollText(text: string, speed: number, color: number): void {
