@@ -58,16 +58,12 @@ namespace informatiktheater {
     let motor1Speed = 0;
     let motor2Speed = 0;
 
-    function isSimulator(): boolean {
-        return control.deviceDalVersion() == "sim";
-    }
-
     /**
      * Opens the serial connection to the board on first use and starts
-     * listening for its status messages. Does nothing in the simulator.
+     * listening for its status messages.
      */
     function startBoard(): void {
-        if (boardStarted || isSimulator()) return;
+        if (boardStarted) return;
         boardStarted = true;
         serial.redirect(SerialPin.P12, SerialPin.P8, BaudRate.BaudRate115200);
         control.inBackground(function () {
@@ -135,7 +131,6 @@ namespace informatiktheater {
 
     function sendToBoard(buf: Buffer): void {
         startBoard();
-        if (isSimulator()) return;
         serial.writeBuffer(buf);
     }
 
