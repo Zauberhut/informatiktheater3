@@ -91,8 +91,9 @@ namespace informatiktheater {
     }
 
     const ICON_SIZE = 16;
-    const GLYPH_WIDTH = 6;
     const GLYPH_HEIGHT = 8;
+    const SPACE_WIDTH = 3;
+    const LETTER_SPACING = 1;
     const GLYPH_FIRST_BIT = 0x80;
     const ICON_FIRST_BIT = 0x8000;
     const FIRST_PRINTABLE = 32;
@@ -149,15 +150,16 @@ namespace informatiktheater {
         0000484830484800 0000484848381060 0000780830407800 1820206020201800
         1010100010101000 3008080C08083000 2850000000000000
     `;
-/** Glyphs for the German umlauts: ä ö ü Ä Ö Ü. */
-const umlautGlyphs: number[][] = [
-    [0x28, 0x00, 0x38, 0x04, 0x3c, 0x44, 0x3c, 0x00], // ä
-    [0x28, 0x00, 0x38, 0x44, 0x44, 0x44, 0x38, 0x00], // ö
-    [0x28, 0x00, 0x44, 0x44, 0x44, 0x4c, 0x34, 0x00], // ü
-    [0x28, 0x38, 0x44, 0x44, 0x7c, 0x44, 0x44, 0x00], // Ä
-    [0x28, 0x38, 0x44, 0x44, 0x44, 0x44, 0x38, 0x00], // Ö
-    [0x28, 0x44, 0x44, 0x44, 0x44, 0x44, 0x38, 0x00]  // Ü
-];
+
+    /** Glyphs for the German umlauts: ä ö ü Ä Ö Ü. */
+    const umlautGlyphs: number[][] = [
+        [0x28, 0x00, 0x38, 0x04, 0x3c, 0x44, 0x3c, 0x00], // ä
+        [0x28, 0x00, 0x38, 0x44, 0x44, 0x44, 0x38, 0x00], // ö
+        [0x28, 0x00, 0x44, 0x44, 0x44, 0x4c, 0x34, 0x00], // ü
+        [0x28, 0x38, 0x44, 0x44, 0x7c, 0x44, 0x44, 0x00], // Ä
+        [0x28, 0x38, 0x44, 0x44, 0x44, 0x44, 0x38, 0x00], // Ö
+        [0x28, 0x44, 0x44, 0x44, 0x44, 0x44, 0x38, 0x00]  // Ü
+    ];
 
     /**
      * Creates a LED matrix.
@@ -189,13 +191,46 @@ const umlautGlyphs: number[][] = [
         return matrix;
     }
 
+    /** A character with its own width. */
+    class Glyph {
+        rows: number[];
+        width: number;
+
+        constructor(rows: number[], width: number) {
+            this.rows = rows;
+            this.width = width;
+        }
+    }
+
     /**
-     * Finds the glyphs for a text. A glyph is a list of 8 rows.
+     * Removes the empty columns of a glyph. Digits all keep the same width.
+     */
+    function toGlyph(rows: number[], isDigit: boolean): Glyph {
+        let used = 0;
+        for (let i = 0; i < rows.length; i++) used |= rows[i];
+        if (used == 0) return new Glyph(rows, SPACE_WIDTH);
+
+        let left = 0;
+        while (!(used & (GLYPH_FIRST_BIT >> left))) left++;
+        let right = 7;
+        while (!(used & (GLYPH_FIRST_BIT >> right))) right--;
+        if (isDigit) {
+            left = 1;
+            right = 5;
+        }
+
+        const shifted: number[] = [];
+        for (let i = 0; i < rows.length; i++) shifted.push((rows[i] << left) & 0xff);
+        return new Glyph(shifted, right - left + 1);
+    }
+
+    /**
+     * Finds the glyphs for a text.
      * Characters that are not available are shown as "?".
      * Umlauts are accepted as UTF-8 bytes (0xC3 + byte) as well as single characters.
      */
-    function glyphsForText(text: string): number[][] {
-        const glyphs: number[][] = [];
+    function glyphsForText(text: string): Glyph[] {
+        const glyphs: Glyph[] = [];
         let i = 0;
         while (i < text.length) {
             let code = text.charCodeAt(i);
@@ -204,7 +239,8 @@ const umlautGlyphs: number[][] = [
                 code = 0xc0 + (text.charCodeAt(i) - 0x80); // UTF-8 two byte form of U+00C0 to U+00FF
                 i++;
             }
-            glyphs.push(glyphForCode(code));
+            const isDigit = code >= 48 && code <= 57;
+            glyphs.push(toGlyph(glyphForCode(code), isDigit));
         }
         return glyphs;
     }
@@ -321,7 +357,7 @@ const umlautGlyphs: number[][] = [
         }
 
         /**
-         * Shows a text without clearing the matrix before. The characters are 6 pixels wide.
+         * Shows a text without clearing the matrix before. Each character has its own width.
          * @param text the text to show, eg: "Hello"
          * @param xOffset column of the first character, eg: 0
          * @param color the color, eg: NamedColor.White
@@ -335,8 +371,10 @@ const umlautGlyphs: number[][] = [
         //% help=github:informatiktheater/docs/matrix
         showText(text: string, xOffset: number, color: number): void {
             const glyphs = glyphsForText(text);
+            let x = xOffset;
             for (let i = 0; i < glyphs.length; i++) {
-                this.drawBitmap(glyphs[i], xOffset + GLYPH_WIDTH * i, GLYPH_WIDTH, GLYPH_HEIGHT, color, GLYPH_FIRST_BIT);
+                this.drawBitmap(glyphs[i].rows, x, glyphs[i].width, GLYPH_HEIGHT, color, GLYPH_FIRST_BIT);
+                x += glyphs[i].width + LETTER_SPACING;
             }
             this.strip.show();
         }
@@ -357,13 +395,20 @@ const umlautGlyphs: number[][] = [
         scrollText(text: string, speed: number, color: number): void {
             const glyphs = glyphsForText(text);
             const pause = Math.idiv(1000, Math.clamp(1, 200, Math.round(speed)));
+            let textWidth = 0;
+            for (let i = 0; i < glyphs.length; i++) {
+                textWidth += glyphs[i].width + LETTER_SPACING;
+            }
+
             this.strip.clear();
-            for (let x = this.width; x > -GLYPH_WIDTH * glyphs.length; x--) {
+            for (let x = this.width; x > -textWidth; x--) {
+                let glyphX = x;
                 for (let i = 0; i < glyphs.length; i++) {
-                    const glyphX = x + GLYPH_WIDTH * i;
-                    if (glyphX < this.width && glyphX > -GLYPH_WIDTH) {
-                        this.drawBitmap(glyphs[i], glyphX, GLYPH_WIDTH, GLYPH_HEIGHT, color, GLYPH_FIRST_BIT);
+                    const glyph = glyphs[i];
+                    if (glyphX < this.width && glyphX + glyph.width > 0) {
+                        this.drawBitmap(glyph.rows, glyphX, glyph.width, GLYPH_HEIGHT, color, GLYPH_FIRST_BIT);
                     }
+                    glyphX += glyph.width + LETTER_SPACING;
                 }
                 this.strip.show();
                 basic.pause(pause);
