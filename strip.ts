@@ -197,7 +197,6 @@ namespace informatiktheater {
         //% help=github:informatiktheater/docs/strip
         clear(): void {
             this.colors.fill(0);
-            this.show();
         }
 
         /**
