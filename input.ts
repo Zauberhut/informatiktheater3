@@ -145,8 +145,8 @@ namespace informatiktheater {
      * @param port the connector of the button, eg: ButtonPort.P2
      */
     //% blockId=informatiktheater_onButtonPressed
-    //% block="on push-button pressed at %port"
-    //% block.loc.de="Taster gedrückt|auf|%port"
+    //% block="on button press at %port"
+    //% block.loc.de="Taster drücken|auf|%port"
     //% subcategory="Input" group="Push-button" weight=20
     //% help=github:informatiktheater/docs/input
     export function onButtonPressed(port: ButtonPort, handler: () => void): void {
@@ -159,8 +159,8 @@ namespace informatiktheater {
      * @param port the connector of the button, eg: ButtonPort.P2
      */
     //% blockId=informatiktheater_onButtonReleased
-    //% block="on push-button released at %port"
-    //% block.loc.de="Taster losgelassen|auf|%port"
+    //% block="on button released at %port"
+    //% block.loc.de="Taster loslassen|auf|%port"
     //% subcategory="Input" group="Push-button" weight=12
     //% help=github:informatiktheater/docs/input
     export function onButtonReleased(port: ButtonPort, handler: () => void): void {
