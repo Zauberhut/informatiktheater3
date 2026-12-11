@@ -363,8 +363,8 @@ namespace informatiktheater {
          * @param color the color, eg: NamedColor.White
          */
         //% blockId=informatiktheater_matrixShowText
-        //% block="%matrix text: %text|position: %xOffset|color: %color"
-        //% block.loc.de="%matrix Text: %text|Position: %xOffset|Farbe: %color"
+        //% block="%matrix text: %text|shift: %xOffset|color: %color"
+        //% block.loc.de="%matrix Text: %text|verschieben: %xOffset|Farbe: %color"
         //% color.shadow=informatiktheater_namedColor
         //% xOffset.defl=0 xOffset.min=0 xOffset.max=32
         //% subcategory="Matrix" group="Features"
@@ -387,7 +387,7 @@ namespace informatiktheater {
          */
         //% blockId=informatiktheater_matrixScrollText
         //% block="%matrix text: %text|speed (0-200): %speed|color: %color"
-        //% block.loc.de="%matrix Fliesstext: %text|Geschwindigkeit (0-200): %speed|Farbe: %color"
+        //% block.loc.de="%matrix Fliesstext: %text|Geschwindigkeit: %speed|Farbe: %color"
         //% color.shadow=informatiktheater_namedColor
         //% speed.min=1 speed.max=200 speed.defl=40
         //% subcategory="Matrix" group="Features"
